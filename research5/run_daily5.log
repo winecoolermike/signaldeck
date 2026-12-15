@@ -1,0 +1,30 @@
+D0 current score             TRAIN hit 0.5119 base 0.5202 z -6.05 | TEST n 95893 no 21035 hit 0.5116 base 0.5215 z -1.98 netx -0.24
+D0x current score inverted   TRAIN hit 0.4854 base 0.4772 z 5.95 | TEST n 95893 no 21035 hit 0.4874 base 0.4775 z 1.92 netx 0.04
+D1 MR both L5                TRAIN hit 0.5589 base 0.52 z 7.95 | TEST n 4965 no 2783 hit 0.5424 base 0.5213 z 2.08 netx 0.187
+D2 MR long L5                TRAIN hit 0.5823 base 0.552 z 5.57 | TEST n 3358 no 1894 hit 0.5682 base 0.5475 z 1.56 netx 0.233
+D1 MR both L10               TRAIN hit 0.5513 base 0.5191 z 7.16 | TEST n 10518 no 5414 hit 0.5324 base 0.5224 z 1.16 netx 0.017
+D2 MR long L10               TRAIN hit 0.5776 base 0.5521 z 4.34 | TEST n 7179 no 3703 hit 0.5655 base 0.5483 z 1.8 netx 0.105
+D1 MR both L15               TRAIN hit 0.5474 base 0.5188 z 7.07 | TEST n 15879 no 7563 hit 0.5279 base 0.5225 z 0.59 netx -0.034
+D2 MR long L15               TRAIN hit 0.5757 base 0.5521 z 5.04 | TEST n 10824 no 5182 hit 0.56 base 0.5485 z 1.39 netx 0.027
+D3 IBS x0.1                  TRAIN hit 0.5402 base 0.5042 z 15.96 | TEST n 11540 no 11540 hit 0.5126 base 0.5105 z 0.43 netx -0.061
+D3 IBS x0.2                  TRAIN hit 0.5341 base 0.5048 z 17.95 | TEST n 22212 no 22212 hit 0.5113 base 0.5107 z 0.19 netx -0.096
+D4 streak k3                 TRAIN hit 0.5482 base 0.5185 z 8.06 | TEST n 10369 no 5781 hit 0.5275 base 0.5207 z 0.33 netx -0.001
+D4 streak k4                 TRAIN hit 0.5504 base 0.5172 z 4.95 | TEST n 4481 no 2656 hit 0.5336 base 0.519 z 0.14 netx 0.154
+D5 stretch z0.5              TRAIN hit 0.544 base 0.5186 z 6.0 | TEST n 21075 no 9019 hit 0.5232 base 0.5231 z -0.35 netx -0.096
+D5 stretch z1.0              TRAIN hit 0.5574 base 0.523 z 6.94 | TEST n 6586 no 3789 hit 0.5384 base 0.5267 z 2.34 netx 0.078
+D5 stretch z1.5              TRAIN hit 0.5625 base 0.5326 z 3.43 | TEST n 1677 no 1152 hit 0.5617 base 0.5288 z 3.1 netx 0.168
+D6 TSMOM 63d                 TRAIN hit 0.5231 base 0.5292 z -1.64 | TEST n 112565 no 5455 hit 0.5063 base 0.5303 z -4.74 netx -0.64
+D6 TSMOM 126d                TRAIN hit 0.5334 base 0.5384 z -1.04 | TEST n 112397 no 5446 hit 0.5151 base 0.5424 z -3.42 netx -0.699
+D6 TSMOM 12-1                TRAIN hit 0.5475 base 0.5484 z 1.07 | TEST n 112147 no 5434 hit 0.5305 base 0.5482 z -3.06 netx -0.466
+D7 XS momentum q0.1          TRAIN hit 0.5035 base 0.5059 z -0.78 | TEST n 22310 no 1159 hit 0.5031 base 0.5387 z -2.29 netx -0.985
+D7 XS momentum q0.2          TRAIN hit 0.5003 base 0.5053 z -0.21 | TEST n 45029 no 2308 hit 0.5029 base 0.5321 z -2.49 netx -0.747
+D8 XS reversal k5            TRAIN hit 0.5006 base 0.4959 z 1.47 | TEST n 22678 no 8175 hit 0.5042 base 0.4942 z 1.39 netx 0.014
+D8 XS reversal k10           TRAIN hit 0.5007 base 0.4957 z 0.88 | TEST n 22678 no 7131 hit 0.5007 base 0.4928 z -0.22 netx -0.056
+D9 MR long L5 gate SPY>SMA200 TRAIN hit 0.5775 base 0.5519 z 5.35 | TEST n 3119 no 1776 hit 0.5572 base 0.5474 z 0.97 netx 0.141
+D9 MR long L5 gate VIX>20    TRAIN hit 0.6231 base 0.5531 z 8.58 | TEST n 916 no 625 hit 0.6299 base 0.5504 z 3.02 netx 0.898
+D9 MR long L5 gate VIX>252d median TRAIN hit 0.5933 base 0.5533 z 4.69 | TEST n 1640 no 1006 hit 0.5976 base 0.5498 z 2.05 netx 0.551
+D9 MR long L5 gate SPY>SMA200 & VIX>20 TRAIN hit 0.6342 base 0.553 z 9.7 | TEST n 683 no 504 hit 0.6018 base 0.551 z 2.23 netx 0.745
+D10 MR long L5 & mom top10   TRAIN hit 0.6079 base 0.5503 z 3.15 | TEST n 439 no 247 hit 0.5991 base 0.5533 z 1.41 netx 1.094
+D10 MR long L5 & mom top20%  TRAIN hit 0.6054 base 0.5509 z 3.75 | TEST n 937 no 535 hit 0.5891 base 0.5523 z 1.67 netx 0.632
+selected {'D0': 'D0 current score', 'D1': 'D1 MR both L5', 'D2': 'D2 MR long L5', 'D3': 'D3 IBS x0.1', 'D4': 'D4 streak k3', 'D5': 'D5 stretch z1.0', 'D6': 'D6 TSMOM 12-1', 'D7': 'D7 XS momentum q0.2', 'D8': 'D8 XS reversal k5', 'D9': 'D9 MR long L5 gate SPY>SMA200 & VIX>20', 'D0x': 'D0x current score inverted', 'D10': 'D10 MR long L5 & mom top20%'}
+winner None

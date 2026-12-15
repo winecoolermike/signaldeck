@@ -17,7 +17,7 @@ warnings.filterwarnings("ignore")
 from signals import (ROOT, CFG, NY, num, ema, rsi, macd_hist, atr, adx, adx_label,
                      frame_signal, bias_conf, daily_label, history, levels,
                      SETUP, UNIVERSE, pullback_setup, pullback_ticker_stats, completed_sessions,
-                     momentum_ranks, ROWS, ema_state, vwap_state,
+                     momentum_ranks, ROWS, ema_state, vwap_state, track_record,
                      market_status, calendar_lists, home_sections)
 
 OUT = ROOT / "site" / "data.json"
@@ -152,18 +152,34 @@ def build_ticker(sym, asof, U):
     tw = [(tf["weight"], frames[tf["key"]]["score"]) for tf in CFG["timeframes"] if frames[tf["key"]].get("score") is not None]
     W = sum(w for w, _ in tw)
     total = sum(w * s for w, s in tw) / W if W else None
-    frames["Total"] = {"score": num(total, 3), **(bias_conf(total) if total is not None else {"bias": None, "confidence": None})}
+    # Round 5: no timeframe has a tested CALL/PUT edge except the daily Pullback setup, so trend rows keep their
+    # state (score / bias word) but lose the confidence %, and Total is a description (rows up vs down), not a call.
+    for k in list(frames):
+        if isinstance(frames[k], dict): frames[k].pop("confidence", None)
+    dirs = []
+    for tf in CFG["timeframes"]:
+        fr = frames[tf["key"]]
+        dv = fr.get("dir") if fr.get("dir") is not None else {"CALL": 1, "PUT": -1, "NEUT": 0}.get(fr.get("bias"))
+        if dv is not None: dirs.append(dv)
+    tb = bias_conf(total)["bias"] if total is not None else None
+    frames["Total"] = {"score": num(total, 3), "bias": tb, "state": {"CALL": "Up", "PUT": "Down", "NEUT": "Mixed"}.get(tb),
+                       "rows_up": sum(1 for x in dirs if x > 0), "rows_down": sum(1 for x in dirs if x < 0), "rows": len(dirs)}
     out["signals"] = frames
     ds = frames["Main"].get("score")
     out["daily_score"] = round(50 + 50 * ds) if ds is not None else None
     out["daily_label"] = daily_label(out["daily_score"])
     if total is not None:
         word = "Bullish" if total >= CFG["bias_threshold"] else "Bearish" if total <= -CFG["bias_threshold"] else "Neutral"
-        out["trend"] = {"label": word, "strength_pct": round(abs(total) * 100), "text": f"{word} (Trend ~{round(abs(total)*100)}%)"}
+        out["trend"] = {"label": word, "strength_pct": round(abs(total) * 100),
+                        "text": f"Trend so far: {word} (~{round(abs(total)*100)}%) · describes, doesn't predict"}
     out["levels"] = levels(daily, 1 if (total or 0) >= 0 else -1)
     out["options"] = options(tk, last, asof)
     out["quality"] = quality(frames, total, out["options"], daily)
     out["setup"] = setup_block(sym, U)
+    st = out["setup"] or {}
+    out["signal"] = {"method": "pullback setup (round 5: the only tested edge)",
+                     "call": "CALL" if st.get("fired") else None, "grade": st.get("grade"),
+                     "daily_trend": None if st.get("above_sma200") is None else ("Up" if st.get("above_sma200") else "Down")}
     return out
 
 
@@ -225,6 +241,11 @@ def universe(now_ny, prev):
                      "rank_of": rank_of, "in_top": st["in_top"], "fired": st.get("fired", False), "grade": st.get("grade"),
                      "last_fired": st["last_fired"], "reason": st.get("reason"),
                      "leader": bool(st["mom_rank"] is not None and st["mom_rank"] <= CFG.get("home", {}).get("leaders_top", 10))})
+    try:   # rolling 12-month live track record of the frozen setup rule (round 5)
+        start = (last - pd.DateOffset(years=1)).date() if last is not None else None
+        U["track_record"] = {"window": [str(start), str(last.date())], **track_record(daily, U["rank"], start, CFG["tickers"])} if start else None
+    except Exception as e:
+        traceback.print_exc(); U["track_record"] = None
     order = {"A": 0, "B": 1, None: 2}
     rows.sort(key=lambda r: (order.get(r.get("grade"), 2), r.get("mom_rank") or 99, r["ticker"]))
     U["scanner"] = {"bar_date": str(last.date()) if last is not None else None,
@@ -279,6 +300,7 @@ def main():
     prev = load_prev()
     U = universe(now_ny, prev)
     out["scanner"] = U["scanner"]
+    out["track_record"] = U.get("track_record")
     print("universe fetch:", U["scanner"]["fetch"], file=sys.stderr)
     H = CFG.get("home", {})
     secs = home_sections(U["scanner"]["rows"], CFG["tickers"], H.get("leaders_top", 10))

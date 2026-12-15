@@ -1,0 +1,13 @@
+RSI2<5 exit>SMA5                   TR n 7307 hit 0.711 vs 0.6416 net 0.454 | TE n 1794 hit 0.6795 vs 0.6381 p 0.000127 net 0.513 vs 0.119 pf 1.56 worst -24.0
+RSI2<5 exit>SMA5 gate SPY>SMA200   TR n 6442 hit 0.7145 vs 0.6404 net 0.467 | TE n 1687 hit 0.6704 vs 0.6344 p 0.00108 net 0.441 vs 0.094 pf 1.47 worst -24.0
+RSI2<5 exit>SMA10                  TR n 7094 hit 0.7047 vs 0.6327 net 0.531 | TE n 1731 hit 0.6811 vs 0.625 p 6.26e-07 net 0.695 vs 0.129 pf 1.53 worst -24.0
+RSI2<5 exit>SMA10 gate SPY>SMA200  TR n 6258 hit 0.7116 vs 0.632 net 0.554 | TE n 1627 hit 0.6755 vs 0.6216 p 3.38e-06 net 0.595 vs 0.1 pf 1.45 worst -24.0
+RSI2<10 exit>SMA5                  TR n 14187 hit 0.7011 vs 0.6416 net 0.345 | TE n 3466 hit 0.6861 vs 0.6381 p 2.21e-09 net 0.436 vs 0.119 pf 1.47 worst -32.9
+RSI2<10 exit>SMA5 gate SPY>SMA200  TR n 12573 hit 0.7054 vs 0.6404 net 0.364 | TE n 3292 hit 0.6801 vs 0.6344 p 2.79e-08 net 0.382 vs 0.094 pf 1.4 worst -32.9
+RSI2<10 exit>SMA10                 TR n 13428 hit 0.7209 vs 0.6327 net 0.43 | TE n 3255 hit 0.702 vs 0.625 p 6.97e-20 net 0.54 vs 0.129 pf 1.44 worst -32.9
+RSI2<10 exit>SMA10 gate SPY>SMA200 TR n 11897 hit 0.728 vs 0.632 net 0.481 | TE n 3101 hit 0.6985 vs 0.6216 p 6.2e-19 net 0.515 vs 0.1 pf 1.42 worst -32.9
+RSI2<15 exit>SMA5                  TR n 20055 hit 0.6968 vs 0.6416 net 0.306 | TE n 4806 hit 0.6804 vs 0.6381 p 5.51e-10 net 0.347 vs 0.119 pf 1.36 worst -28.3
+RSI2<15 exit>SMA5 gate SPY>SMA200  TR n 17770 hit 0.6969 vs 0.6404 net 0.298 | TE n 4587 hit 0.675 vs 0.6344 p 6.39e-09 net 0.298 vs 0.094 pf 1.3 worst -28.3
+RSI2<15 exit>SMA10                 TR n 18903 hit 0.7386 vs 0.6327 net 0.378 | TE n 4487 hit 0.7138 vs 0.625 p 6.3e-35 net 0.453 vs 0.129 pf 1.38 worst -31.7
+RSI2<15 exit>SMA10 gate SPY>SMA200 TR n 16767 hit 0.7416 vs 0.632 net 0.394 | TE n 4290 hit 0.7112 vs 0.6216 p 6.32e-34 net 0.426 vs 0.1 pf 1.36 worst -31.7
+train best RSI2<5 exit>SMA10 gate SPY>SMA200 | live RSI2<10 exit>SMA5 | switch False

@@ -27,13 +27,22 @@ function stateCell(k, s) {
     (s.live_session ? "" : ` · ${new Date(s.session + "T12:00:00").toLocaleDateString("en-US", { month: "short", day: "numeric" })} session`);
   return [`<td class="${c} st2">${txt}<div class="since">${sub}</div></td>`, sc];
 }
+// Round 5: only the daily Pullback setup is a tested CALL; every other row is trend state with "no edge found".
+let MJ = null;   // method.json (round-5 test results), loaded at start
+const TW = { CALL: "Up", PUT: "Down", NEUT: "Flat" };
 function sigRows(t) {
   const keys = t.config_tfs.map(x => [x.key, x.label]).concat([["Total", "Total"]]);
+  const noEdge = `<td class="adx ne" title="No CALL/PUT rule beat chance on this timeframe in testing (Method page)">no edge</td>`;
   return keys.map(([k, lab]) => { const s = t.signals[k] || {};
     const tr = c => `<tr class="${k === "Total" ? "total" : k === "Main" ? "main" : ""}"><td>${lab}:</td>${c}</tr>`;
-    if (s.kind) { const [cell, sc] = stateCell(k, s); return tr(`${cell}<td class="adx" title="state score used in Total">${sc}</td>`); }
-    return tr(`<td class="${cls(s.bias)}">${s.bias || D} (${s.confidence == null ? D : s.confidence + "%"})</td>
-      <td class="adx" title="ADX(14)=${f(s.adx, 1)}">${k === "Total" ? "" : (s.adx_label || D)}</td>`); }).join("");
+    if (k === "Main") {
+      const g = t.signal || {}, cm = MJ && MJ.card_main;
+      if (g.call) return tr(`<td class="call st2">CALL · Pullback setup${g.grade ? ` (Grade ${g.grade})` : ""}${cm ? `<div class="since">tested: right ${pc(cm.hit, 1)} vs ${pc(cm.base_hit, 1)} baseline</div>` : ""}</td><td class="adx">tested</td>`);
+      return tr(`<td class="${cls(s.bias)} st2">No call · trend ${TW[s.bias] || D}<div class="since">setup not firing</div></td>${noEdge}`);
+    }
+    if (k === "Total") return tr(`<td class="${cls(s.bias)} st2">Trend ${s.state || D}<div class="since">${s.rows ? `${s.rows_up} of ${s.rows} rows up, ${s.rows_down} down` : D}</div></td><td class="adx"></td>`);
+    if (s.kind) { const [cell] = stateCell(k, s); return tr(`${cell}${noEdge}`); }
+    return tr(`<td class="${cls(s.bias)}">Trend ${TW[s.bias] || D}</td>${noEdge}`); }).join("");
 }
 
 function optBox(o, side, exp, isBest) {
@@ -63,10 +72,9 @@ const pc = (x, d = 0) => x == null ? D : (x * 100).toFixed(d) + "%";
 const sg = (x, d = 2) => x == null ? D : (x >= 0 ? "+" : "") + Number(x).toFixed(d) + "%";
 const tooFew = n => n < 30 ? ' <span class="few">too few to trust</span>' : "";
 function currentRuleLine(SU) {
-  const c = SU && SU.current_rule_oos && SU.current_rule_oos.all23;
-  if (!c) return `<div class="sig-oos">Describes the trend so far. <a href="backtest.html">Backtest →</a></div>`;
-  const [a, b] = SU.research.test;
-  return `<div class="sig-oos">Describes the trend so far; does not predict the rest of the day. Main row out of sample ${a.slice(0, 4)}–${b.slice(2, 4)}: right ${pc(c.hit)} vs ${pc(c.chance, 1)} chance (5-day, ${SU.research.tickers.all23.length} stocks, n=${c.n.toLocaleString()}). <a href="index.html#how-rows">Why these indicators</a> · <a href="backtest.html">Backtest →</a></div>`;
+  const M = MJ; if (!M || !M.card_main) return `<div class="sig-oos">Trend rows describe the trend so far; they are not forecasts. <a href="method.html">Method →</a></div>`;
+  const c = M.card_main, d0 = M.daily.find(x => x.family === "D0"), [a, b] = c.window;
+  return `<div class="sig-oos">Round-5 test (${a.slice(0, 4)} → ${b}, ${M.data.daily_tickers} stocks/ETFs, tuned on 2005–22 only): no CALL/PUT rule beat chance on any timeframe except the daily <b>Pullback setup</b> — right ${pc(c.hit, 1)} vs ${pc(c.base_hit, 1)} for random entries with the same exit (n = ${c.n.toLocaleString()} trades). The old trend score was right ${pc(d0.test.hit, 1)} vs ${pc(d0.test.base, 1)} chance over 5 days, so the other rows show trend only. <a href="method.html">Method &amp; track record →</a></div>`;
 }
 const rankTxt = s => s.mom_rank == null ? `unranked <span class="muted">(needs 12 months of history)</span>`
   : `#${s.mom_rank} of ${s.mom_rank_of}`;
@@ -119,6 +127,24 @@ function rowsEvidence(SU) {
   <p class="muted">Total of all rows, ${T1.n_days} test sessions: matches the day's move so far ${pc(T0.std_hit, 1)} with the old rows → ${pc(T1.std_hit, 1)} with these (base ${pc(T1.std_base, 1)}); rest-of-day direction ${pc(T1.rest_hit, 1)} vs ${pc(T1.rest_base, 1)} base (t = ${T1.rest_t}) — i.e. <b>no forecast value</b>. ${I.n_rules} intraday buy/sell rules (VWAP, EMA9, opening-range) were also tested: ${I.survivors.length} survived and ${I.n_net_positive} made money after ${I.round_trip_cost_pct}% round-trip costs (best ${sg(I.best_net_pct, 3)}/trade), so the rows carry no buy/sell badges or alerts.</p>`;
 }
 
+// Round 5: entry/exit levels come only from the tested Pullback rule (entry at the signal close, exit at the first close
+// above SMA5 or on day 10, optional 3xATR stop). When it is not firing, show what would have to happen.
+function setupLevels(t) {
+  const s = t.setup || {};
+  if (s.status !== "ok") return `<div class="lv"><h4>SETUP LEVELS</h4><div class="k">Status:</div><div class="v">${s.reason || "unavailable"}</div></div>`;
+  if (s.fired) return `<div class="lv"><h4>SETUP LEVELS · PULLBACK ${s.grade ? "GRADE " + s.grade : ""}</h4>
+    <div class="k">Entry (signal close ${s.bar_date}):</div><div class="v big entry">${f(s.close)}</div>
+    <div class="k">Exit trigger: close above SMA5</div><div class="v big exit">${f(s.sma5)}${pct(s.sma5, s.close)}</div>
+    <div class="k">Time exit:</div><div class="v exit">10th trading day</div>
+    <div class="k">Optional stop (3×ATR, not part of the rule):</div><div class="v entry">${f(s.stop_3atr)}${pct(s.stop_3atr, s.close)}</div>
+    <div class="ref">SMA5 moves daily; the exit is the first daily close above that day's SMA5.</div></div>`;
+  return `<div class="lv"><h4>SETUP WATCH · NOT FIRING</h4>
+    <div class="k">Needs close above SMA200:</div><div class="v ${s.above_sma200 ? "exit" : "entry"}">${f(s.sma200)} ${s.above_sma200 ? "✓" : "✗"}</div>
+    <div class="k">Needs RSI(2) &lt; 10, now:</div><div class="v big">${f(s.rsi2, 1)}</div>
+    <div class="k">Last close:</div><div class="v">${f(s.close)}</div>
+    <div class="k">Last fired:</div><div class="v">${s.last_fired || D}</div>
+    <div class="ref">${s.in_top ? "Top-10 momentum: would be Grade A" : "Not top-10 momentum: would be Grade B"}</div></div>`;
+}
 function card(t, cfg, SU) {
   const el = document.createElement("article"); el.className = "card"; el.id = "card-" + t.ticker;
   if (t.status !== "ok") { el.innerHTML = `<div class="nodata"><div class="tk">${t.ticker}</div><p>No data available</p><div class="sub">${(t.notes || []).join("<br>")}</div></div>`; return el; }
@@ -126,7 +152,7 @@ function card(t, cfg, SU) {
   const p = t.price, L = t.levels || {}, q = t.quality || {}, c = L.ref_close;
   const chCls = (p.change || 0) >= 0 ? "up" : "dn", sign = (p.change || 0) >= 0 ? "+" : "";
   const qColor = q.score >= 75 ? "var(--green)" : q.score >= 55 ? "#84cc16" : q.score >= 30 ? "var(--amber)" : "var(--red)";
-  const dl = t.daily_label || D, dCls = dl.includes("CALL") ? "call" : dl.includes("PUT") ? "put" : "neut";
+  const dl = t.daily_label || D, dCls = /up/i.test(dl) ? "call" : /down/i.test(dl) ? "put" : "neut";
   el.innerHTML = `${t.stale ? `<div class="stalebar">Stale: this card could not be refreshed this run; showing the previous build's values.</div>` : ""}
   <div class="l">
     <div class="hdr"><div class="badge">${t.ticker.slice(0, 2)}</div>
@@ -142,21 +168,10 @@ function card(t, cfg, SU) {
       <div class="stat"><b>PREV C</b><span>${f(p.prev_close)}</span></div></div>
     ${setupBlock(t, SU)}
     <div class="mid">
-      <div class="sig"><h4>TREND STATE, NOT A FORECAST</h4><div class="sub">bias · conf · ADX / state · score</div><table>${sigRows(t)}</table>${currentRuleLine(SU)}</div>
-      <div class="lv ${L.direction === "short" ? "short" : ""}">
-        <h4>${L.direction === "short" ? "PUT / SHORT IDEA" : "CALL / LONG IDEA"}</h4>
-        <div class="k">Extended Entry:</div><div class="v entry">${f(L.ext_entry)}${pct(L.ext_entry, c)}</div>
-        <div class="k">MAIN Potential Entry:</div><div class="v big entry">${f(L.main_entry)}</div>
-        <div class="k">MAIN Potential Exit:</div><div class="v big exit">${f(L.main_exit)}</div>
-        <div class="k">Extended Exit:</div><div class="v exit">${f(L.ext_exit)}${pct(L.ext_exit, c)}</div>
-        <div class="ref">10d swing ${f(L.swing_low_10d)}–${f(L.swing_high_10d)} · 20d ${f(L.swing_low_20d)}–${f(L.swing_high_20d)}</div></div></div>
+      <div class="sig"><h4>SIGNAL · ONLY THE DAILY SETUP IS A TESTED CALL</h4><div class="sub">call or trend state · tested edge?</div><table>${sigRows(t)}</table>${currentRuleLine(SU)}</div>
+      ${setupLevels(t)}</div>
     <div class="trend"><div class="t ${cls(t.signals.Total.bias)}">${t.trend ? t.trend.text : D}</div>
-      <div class="row">
-        <div><div class="lbl">MAIN DAILY SIGNAL</div><div class="${dCls}">${dl} · Score ${t.daily_score ?? D}/100</div>
-          <div class="meter"><i style="width:${t.daily_score ?? 0}%;background:${t.daily_score >= 58 ? "var(--green)" : t.daily_score > 42 ? "var(--neut)" : "var(--red)"}"></i></div></div>
-        <div><div class="qrow"><span class="lbl">TRADE QUALITY</span><b>${q.score ?? D}%</b></div>
-          <div class="sub">${q.label || D} · agree ${f(q.agreement * 100, 0)}% · ADX ${f(q.trend_strength * 100, 0)}% · liq ${f(q.options_liquidity * 100, 0)}%</div>
-          <div class="meter"><i style="width:${q.score ?? 0}%;background:${qColor}"></i></div></div></div></div>
+      <div class="sub">Daily trend score ${t.daily_score ?? D}/100 (${dl}). Round 5 removed the trade-quality meter and the ATR entry/exit levels from the card: neither was shown to carry an edge. The levels above come from the tested setup rule instead. <a href="method.html">Why →</a></div></div>
     ${(t.notes && t.notes.length) ? `<div class="notes">Data notes: ${t.notes.join("; ")}</div>` : ""}
   </div>
   <div class="r"><h4>OTM OPTIONS · BEST = 3 NEAREST OTM, TIGHTEST SPREAD, OI/VOL &gt; 0</h4>
@@ -219,7 +234,7 @@ function summaryStrip(d) {
 }
 
 const SECT = {
-  firing: { title: "Setups firing now", note: (d, L) => `Pullback setup (close &gt; SMA200 and RSI(2) &lt; 10) on the ${md(d.scanner.bar_date)} close, across all ${d.scanner.rows.length} scanned stocks. Grade A = also in the momentum top ${d.scanner.top_n}. Long only; exit at the first close above SMA(5) or after 10 days.${L ? ` Out of sample, Grade A was right ${pc(L.grade_a.test.hit, 1)} vs ${pc(L.grade_a.test.same_exit_random_hit, 1)} random (n = ${L.grade_a.test.n}), but losses ran bigger than wins. <a href="#how-list">Evidence</a>` : ""}`,
+  firing: { title: "Setups firing now", note: (d, L) => `Pullback setup (close &gt; SMA200 and RSI(2) &lt; 10) on the ${md(d.scanner.bar_date)} close, across all ${d.scanner.rows.length} scanned stocks. Grade A = also in the momentum top ${d.scanner.top_n}. Long only; exit at the first close above SMA(5) or after 10 days.${MJ && MJ.card_main ? ` Round-5 test (2023 → now): all setups right ${pc(MJ.card_main.hit, 1)} vs ${pc(MJ.card_main.base_hit, 1)} for random entries with the same exit (n = ${MJ.card_main.n.toLocaleString()}). <a href="method.html">Method</a>.` : ""}${L ? ` Round 4, Grade A was right ${pc(L.grade_a.test.hit, 1)} vs ${pc(L.grade_a.test.same_exit_random_hit, 1)} random (n = ${L.grade_a.test.n}), but losses ran bigger than wins. <a href="#how-list">Evidence</a>` : ""}`,
             empty: d => `No pullback setup on the ${md(d.scanner.bar_date)} close among ${d.scanner.rows.length} stocks.` },
   leaders: { title: "Momentum leaders", note: d => `Top ${d.home.leaders_top} of ${d.scanner.rank_of} by 12-1 month momentum at the ${md(d.scanner.rank_asof)} month-end close. Grade A setups can only come from this list. A watchlist, <b>not a buy list</b>. <a href="#how-list">Why</a>`,
              empty: () => "No ranked stocks in this build." },
@@ -283,7 +298,8 @@ function renderHome(d, SU) {
 }
 
 const getJSON = u => fetch(u, { cache: "no-store" }).then(r => { if (!r.ok) throw new Error(u + " " + r.status); return r.json(); });
-Promise.all([getJSON("data.json"), getJSON("setups.json").catch(() => null)]).then(([d, SU]) => {
+Promise.all([getJSON("data.json"), getJSON("setups.json").catch(() => null), getJSON("method.json").catch(() => null)]).then(([d, SU, M]) => {
+  MJ = M;
   document.getElementById("meta").innerHTML = `<span>Built ${PT(d.generated_at)}</span><span class="sep"> · </span><span>DTE counted from ${d.dte_reference_date}</span>`;
   document.getElementById("src").textContent = d.source;
   if (!d.home || !d.scanner) throw new Error("this data.json has no home/scanner block; rebuild with build_data.py");

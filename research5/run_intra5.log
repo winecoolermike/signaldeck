@@ -1,0 +1,40 @@
+60m  I0 current score           TR hit 0.5077 vs 0.5085 | TE n 46153 no 7375 hit 0.4887 vs 0.504 z -2.61 bootp 0.983 net -0.1916 surv False
+60m  I0x score inverted         TR hit 0.4908 vs 0.49 | TE n 46153 no 7375 hit 0.51 vs 0.4948 z 2.6 bootp 0.028 net -0.1284 surv False
+60m  I1 MR with SMA200 filter   TR hit 0.5052 vs 0.5039 | TE n 6024 no 2634 hit 0.5042 vs 0.504 z -0.8 bootp 0.497 net -0.1183 surv False
+60m  I2 MR no filter            TR hit 0.4937 vs 0.4936 | TE n 16582 no 5696 hit 0.5071 vs 0.4974 z 1.35 bootp 0.121 net -0.1161 surv False
+60m  I3 VWAP side               TR hit 0.5007 vs 0.5022 | TE n 56473 no 8084 hit 0.4983 vs 0.5003 z 0.08 bootp 0.675 net -0.1589 surv False
+60m  I4 VWAP fade               TR hit 0.4978 vs 0.4963 | TE n 56473 no 8084 hit 0.5005 vs 0.4985 z -0.0 bootp 0.327 net -0.1611 surv False
+60m  I5 EMA9 vs EMA21           TR hit 0.5046 vs 0.5051 | TE n 56482 no 8084 hit 0.491 vs 0.5023 z -1.41 bootp 0.967 net -0.1885 surv False
+60m  I6 short-term reversal     TR hit 0.4915 vs 0.4955 | TE n 56415 no 8082 hit 0.5057 vs 0.4979 z 1.51 bootp 0.102 net -0.1227 surv False
+30m  I0 current score           TR hit 0.4932 vs 0.5062 | TE n 5041 no 1706 hit 0.5037 vs 0.5086 z 0.98 bootp 0.619 net -0.1587 surv False
+30m  I0x score inverted         TR hit 0.503 vs 0.4893 | TE n 5041 no 1706 hit 0.4939 vs 0.4888 z -0.95 bootp 0.378 net -0.1613 surv False
+30m  I1 MR with SMA200 filter   TR hit 0.4511 vs 0.4889 | TE n 610 no 343 hit 0.5148 vs 0.511 z -0.57 bootp 0.471 net -0.1646 surv False
+30m  I2 MR no filter            TR hit 0.48 vs 0.4909 | TE n 1759 no 896 hit 0.4952 vs 0.4928 z -1.25 bootp 0.463 net -0.1781 surv False
+30m  I3 VWAP side               TR hit 0.5067 vs 0.4991 | TE n 6072 no 2024 hit 0.5132 vs 0.503 z 1.25 bootp 0.192 net -0.1326 surv False
+30m  I4 VWAP fade               TR hit 0.4886 vs 0.4962 | TE n 6072 no 2024 hit 0.4842 vs 0.4944 z -1.23 bootp 0.78 net -0.1874 surv False
+30m  I5 EMA9 vs EMA21           TR hit 0.5023 vs 0.5033 | TE n 6072 no 2024 hit 0.5058 vs 0.5056 z 1.04 bootp 0.476 net -0.1533 surv False
+30m  I6 short-term reversal     TR hit 0.4678 vs 0.4936 | TE n 6059 no 2021 hit 0.4943 vs 0.4949 z -1.13 bootp 0.522 net -0.1785 surv False
+15m  I0 current score           TR hit 0.5079 vs 0.5081 | TE n 12199 no 3525 hit 0.5037 vs 0.5043 z -0.46 bootp 0.516 net -0.1481 surv False
+15m  I0x score inverted         TR hit 0.4873 vs 0.4873 | TE n 12199 no 3525 hit 0.4914 vs 0.491 z 0.39 bootp 0.49 net -0.1719 surv False
+15m  I1 MR with SMA200 filter   TR hit 0.4698 vs 0.5081 | TE n 1462 no 803 hit 0.4774 vs 0.5022 z -1.7 bootp 0.891 net -0.1883 surv False
+15m  I2 MR no filter            TR hit 0.4681 vs 0.493 | TE n 3952 no 2008 hit 0.459 vs 0.4929 z -2.65 bootp 0.994 net -0.2107 surv False
+15m  I3 VWAP side               TR hit 0.5204 vs 0.4997 | TE n 14904 no 4071 hit 0.5148 vs 0.5014 z 0.61 bootp 0.081 net -0.1388 surv False
+15m  I4 VWAP fade               TR hit 0.475 vs 0.4957 | TE n 14904 no 4071 hit 0.4805 vs 0.4939 z -0.71 bootp 0.907 net -0.1812 surv False
+15m  I5 EMA9 vs EMA21           TR hit 0.4958 vs 0.5032 | TE n 14904 no 4071 hit 0.4904 vs 0.5015 z -1.57 bootp 0.854 net -0.1631 surv False
+15m  I6 short-term reversal     TR hit 0.4758 vs 0.495 | TE n 14840 no 4070 hit 0.4804 vs 0.4951 z -1.7 bootp 0.95 net -0.1796 surv False
+5m   I0 current score           TR hit 0.5001 vs 0.4994 | TE n 40257 no 7538 hit 0.5028 vs 0.5003 z -0.19 bootp 0.384 net -0.155 surv False
+5m   I0x score inverted         TR hit 0.4943 vs 0.4949 | TE n 40257 no 7538 hit 0.4913 vs 0.4936 z 0.16 bootp 0.592 net -0.165 surv False
+5m   I1 MR with SMA200 filter   TR hit 0.5172 vs 0.4988 | TE n 4633 no 2193 hit 0.5124 vs 0.4991 z 1.07 bootp 0.169 net -0.1537 surv False
+5m   I2 MR no filter            TR hit 0.5154 vs 0.4962 | TE n 12621 no 5063 hit 0.5091 vs 0.4945 z 1.43 bootp 0.08 net -0.1544 surv False
+5m   I3 VWAP side               TR hit 0.5013 vs 0.4979 | TE n 48806 no 8142 hit 0.5041 vs 0.4998 z 1.01 bootp 0.238 net -0.1513 surv False
+5m   I4 VWAP fade               TR hit 0.493 vs 0.4964 | TE n 48806 no 8142 hit 0.4897 vs 0.494 z -1.26 bootp 0.759 net -0.1687 surv False
+5m   I5 EMA9 vs EMA21           TR hit 0.5073 vs 0.4983 | TE n 48808 no 8142 hit 0.5086 vs 0.4989 z 0.89 bootp 0.096 net -0.1521 surv False
+5m   I6 short-term reversal     TR hit 0.5007 vs 0.4963 | TE n 48524 no 8142 hit 0.5011 vs 0.4954 z 3.36 bootp 0.133 net -0.1584 surv False
+1m   I0 current score           TR hit 0.4858 vs 0.4978 | TE n 69998 no 5537 hit 0.4891 vs 0.5023 z -2.44 bootp 0.954 net -0.1642 surv False
+1m   I0x score inverted         TR hit 0.5071 vs 0.495 | TE n 69998 no 5537 hit 0.5032 vs 0.4902 z 2.78 bootp 0.045 net -0.1558 surv False
+1m   I1 MR with SMA200 filter   TR hit 0.543 vs 0.4967 | TE n 8052 no 2741 hit 0.5101 vs 0.5015 z 0.19 bootp 0.254 net -0.1647 surv False
+1m   I2 MR no filter            TR hit 0.5314 vs 0.4955 | TE n 22180 no 4595 hit 0.5141 vs 0.4938 z 2.51 bootp 0.007 net -0.1582 surv False
+1m   I3 VWAP side               TR hit 0.4941 vs 0.4992 | TE n 84926 no 5678 hit 0.5071 vs 0.5031 z 0.3 bootp 0.273 net -0.1557 surv False
+1m   I4 VWAP fade               TR hit 0.4986 vs 0.4935 | TE n 84926 no 5678 hit 0.4853 vs 0.4894 z -0.23 bootp 0.697 net -0.1643 surv False
+1m   I5 EMA9 vs EMA21           TR hit 0.4811 vs 0.4974 | TE n 84930 no 5678 hit 0.4874 vs 0.4993 z -1.89 bootp 0.98 net -0.1621 surv False
+1m   I6 short-term reversal     TR hit 0.5191 vs 0.4956 | TE n 84305 no 5678 hit 0.5045 vs 0.494 z 1.4 bootp 0.004 net -0.1597 surv False

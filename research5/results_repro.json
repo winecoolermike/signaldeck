@@ -1,0 +1,52 @@
+{
+ "tickers": {
+  "SPCX": {
+   "n": 55,
+   "hits": 22,
+   "chance_n": 28.83,
+   "full_year": false
+  },
+  "AMT": {
+   "n": 199,
+   "hits": 89,
+   "chance_n": 97.09,
+   "full_year": true
+  },
+  "CCI": {
+   "n": 214,
+   "hits": 102,
+   "chance_n": 107.93,
+   "full_year": true
+  },
+  "SBAC": {
+   "n": 206,
+   "hits": 86,
+   "chance_n": 108.52,
+   "full_year": true
+  },
+  "VZ": {
+   "n": 193,
+   "hits": 93,
+   "chance_n": 96.73,
+   "full_year": true
+  },
+  "T": {
+   "n": 223,
+   "hits": 114,
+   "chance_n": 111.36,
+   "full_year": true
+  },
+  "TMUS": {
+   "n": 203,
+   "hits": 100,
+   "chance_n": 106.63,
+   "full_year": true
+  }
+ },
+ "pooled": {
+  "n": 1238,
+  "hit_rate": 0.4717,
+  "chance": 0.5075
+ },
+ "vectorised_vs_windowed_bias_agreement": 1.0
+}

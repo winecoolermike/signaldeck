@@ -1,0 +1,30 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>SignalDeck · Method &amp; track record</title>
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<header class="top">
+  <div class="brand"><span class="logo">◆</span> SignalDeck</div>
+  <nav><a href="./">Home</a><a href="scanner.html">Scanner</a><a href="method.html" class="on">Method</a><a href="backtest.html">Backtest</a></nav>
+  <div class="meta" id="meta">loading…</div>
+</header>
+<main class="bt" id="bt">
+  <p class="nfa-inline">⚠ Not financial advice — for personal education only. Past results don't predict future ones.</p>
+  <section class="bt-sum"><h2>Method &amp; track record (round 5 rework)</h2><div id="bottom"><p class="muted">Loading method.json…</p></div></section>
+  <section><h2>Live track record (rolling 12 months)</h2><div id="track"><p class="muted">Loading data.json…</p></div></section>
+  <section><h2>The Pullback setup: test-set results</h2><div id="pull-years"></div><div class="tablewrap"><table class="bt-t" id="pull"></table></div><p class="muted" id="pull-note"></p></section>
+  <section><h2>Daily CALL/PUT rules tested (5-day / 1-day / 21-day horizons)</h2><p class="muted" id="daily-note"></p><div class="tablewrap"><table class="bt-t" id="daily"></table></div></section>
+  <section><h2>Intraday rules tested (60m, 30m, 15m, 5m, 1m)</h2><p class="muted" id="intra-note"></p><div class="tablewrap"><table class="bt-t" id="intra"></table></div></section>
+  <section class="how"><h2>How the test works</h2><ul id="proto"></ul></section>
+</main>
+<footer class="foot">
+  <p class="disclaimer">⚠ Not financial advice — for personal education only. Data from Yahoo Finance (unofficial, may be delayed or incomplete). Every number on this page is copied by script from the research output (research5/results_*.json → method.json); none is typed by hand.</p>
+  <div class="foot-meta">SignalDeck · method.json · <span id="src"></span></div>
+</footer>
+<script src="method.js"></script>
+</body>
+</html>

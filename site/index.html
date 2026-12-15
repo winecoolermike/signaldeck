@@ -9,7 +9,7 @@
 <body>
 <header class="top">
   <div class="brand"><span class="logo">◆</span> SignalDeck</div>
-  <nav><a href="index.html" class="on">Home</a><a href="scanner.html">Scanner</a><a href="#how">How it works</a><a href="backtest.html">Backtest</a></nav>
+  <nav><a href="index.html" class="on">Home</a><a href="scanner.html">Scanner</a><a href="#how">How it works</a><a href="method.html">Method</a><a href="backtest.html">Backtest</a></nav>
   <div class="meta" id="meta">loading…</div>
 </header>
 <div class="strip" id="strip" aria-live="polite"><span class="chip">loading…</span></div>
@@ -26,6 +26,7 @@
   <h2>How signals work</h2>
   <p>Every number on this page is computed by <code>build_data.py</code> from Yahoo Finance data (via the open-source <code>yfinance</code> library). Nothing is estimated or filled in by hand — if a value can't be computed, it shows <b>—</b>. Rules are deliberately simple and fixed; they describe the current state of price, they do not predict it.</p>
 
+  <div class="note-box"><b>Round 5 rework (Dec 2026).</b> The old CALL/PUT calls were right less often than chance. We tested 80 rule variants on daily and intraday bars (tuned on old data, scored on 2023 → now). <b>Only the daily Pullback setup beat a fair baseline</b>, so it is now the only CALL on the cards; every other row shows <b>trend only · no edge</b> and the confidence % is gone. Full results, including what failed: <a href="method.html">Method &amp; track record</a>.</div>
   <h3>Pullback setup (the only rule that held up out of sample)</h3>
   <p>A green <b>SETUP: Pullback</b> badge appears on a card <b>only</b> when, on the latest <i>completed</i> daily close (split- and dividend-adjusted bars, as in the research):</p>
   <ul>
@@ -40,11 +41,11 @@
   <p>The badge's statistics are <b>frozen out-of-sample results</b> (<code>setups.json</code>, derived from the research result files by <code>make_setups.py</code>) — see <a href="backtest.html#setups">Backtest → Setups</a>. Each ticker's own line ("X itself") is recomputed on every build with the same fixed rule over 2023 → latest close; fewer than 30 trades is flagged "too few to trust". The rule parameters live in <code>signals.py</code> (<code>SETUP</code>) and are never re-tuned by the scheduled job. Losses ran bigger than wins, results are for stock moves after 0.05%/side costs (not options), and past results don't predict future ones.</p>
 
   <h3 id="how-rows">1. Trend state per timeframe (rows Main, 60m, 30m, 15m, 5m, 1m)</h3>
-  <p>The table is labelled <b>"Trend state, not a forecast"</b>: it describes the trend so far and <b>does not predict the rest of the day</b>. Out of sample (2023–26, 23 stocks) the daily version was right about as often as chance (exact figures under the table). Don't read it as a prediction, and don't invert it either (fading high-confidence readings also failed). Rows use regular-session bars only.</p>
+  <p>Since round 5 the <b>Main</b> row shows <span class="call">CALL · Pullback setup</span> only when the setup fires (with its tested hit rate vs baseline); otherwise it shows the daily trend and <b>no edge</b>. The other rows describe the trend so far and are tagged <b>no edge</b>: no CALL/PUT rule beat chance on those timeframes (<a href="method.html">Method</a>). Don't read them as predictions, and don't invert them either (fading also failed). Rows use regular-session bars only.</p>
   <p>Each row uses the indicator that described its timeframe best in testing (round 3, below):</p>
   <table class="rules">
     <tr><th>Row</th><th>What it shows</th><th>Score in Total</th></tr>
-    <tr><td>Main, 60m, 30m</td><td><span class="call">CALL</span> / <span class="put">PUT</span> / <span class="neut">NEUT</span> from the 4-vote score below (unchanged; on 60m/30m nothing tested beat it).</td><td><i>s</i> (−1…+1)</td></tr>
+    <tr><td>Main, 60m, 30m</td><td>Trend <span class="call">Up</span> / <span class="put">Down</span> / <span class="neut">Flat</span> from the 4-vote score below (shown as a trend word, no confidence %).</td><td><i>s</i> (−1…+1)</td></tr>
     <tr><td>15m</td><td><b>Up</b> if EMA(9) &gt; EMA(21) of completed 15-minute closes, <b>Down</b> if below, with "since HH:MM ET" = end of the first bar of the current run. EMAs run continuously across sessions.</td><td>+1 / −1</td></tr>
     <tr><td>5m, 1m</td><td><b>Above / Below VWAP</b>: last completed bar's close vs the session VWAP (typical price (H+L+C)/3 × volume, summed from 09:30 ET). The 5m row shows the distance in %. Before today's first bar closes it shows <i>waiting for first bar</i> and is left out of Total. An exact tie shows "At VWAP" and scores 0.</td><td>+1 / −1</td></tr>
   </table>
@@ -60,18 +61,18 @@
     <tr><td>MACD</td><td>MACD(12,26,9) histogram &gt; 0 → +1, &lt; 0 → −1.</td><td>20%</td></tr>
   </table>
   <p><b>Score</b> <i>s</i> = Σ(weight × vote) / Σ(weights of available components), so −1 ≤ <i>s</i> ≤ +1. A component needs enough bars (EMA cross 50, SMA200 200, RSI 30, MACD 35); if there aren't enough, it is skipped, the remaining weights are renormalised and the card lists it under "Data notes".</p>
-  <p><b>Bias</b>: <i>s</i> ≥ +0.25 → <span class="call">CALL</span>; <i>s</i> ≤ −0.25 → <span class="put">PUT</span>; otherwise <span class="neut">NEUT</span>.<br>
-  <b>Confidence</b>: CALL/PUT → 50 + 50·|<i>s</i>| (50–100%). NEUT → 50 + 50·(1 − |<i>s</i>|/0.25), i.e. 100% when the votes cancel exactly, ~50% when it's about to tip.</p>
+  <p><b>Trend word</b>: <i>s</i> ≥ +0.25 → Up; <i>s</i> ≤ −0.25 → Down; otherwise Flat. The old "confidence %" was removed in round 5: it was not calibrated (higher readings were right <i>less</i> often).</p>
   <p><b>Trend-strength tag</b> next to the Main/60m/30m rows is ADX(14, Wilder) on that timeframe: L &lt; 20 ≤ OK &lt; 25 ≤ H &lt; 40 ≤ V.H. It is informational and does not change the bias. On the 15m/5m/1m rows that column shows the row's score (+1/−1).</p>
 
   <h3>2. Total row &amp; overall trend label</h3>
-  <p>Total score = weighted average of the row scores: Main (daily) 30%, 60m 20%, 30m 15%, 15m 15%, 5m 10%, 1m 10% (renormalised if a row is missing or waiting). The 15m/5m/1m rows contribute +1 or −1. Same bias/confidence thresholds (±0.25) as above. The trend label is Bullish / Bearish / Neutral from the Total bias and "Trend ~X%" = |Total score| × 100. Like the rows, it describes the trend so far and does not predict the rest of the day.</p>
+  <p>Total score = weighted average of the row scores: Main (daily) 30%, 60m 20%, 30m 15%, 15m 15%, 5m 10%, 1m 10% (renormalised if a row is missing or waiting). The 15m/5m/1m rows contribute +1 or −1. Same ±0.25 thresholds as above; the Total row shows Trend Up / Down / Mixed plus how many rows are up and down. The trend label is Bullish / Bearish / Neutral and "~X%" = |Total score| × 100. Like the rows, it describes the trend so far and does not predict the rest of the day.</p>
 
-  <h3>3. Main daily signal score (0–100)</h3>
-  <p>Daily score = 50 + 50 × <i>s</i><sub>daily</sub>. Labels: ≥ 70 Strong CALL, 58–69 Moderate CALL, 43–57 Neutral, 31–42 Moderate PUT, ≤ 30 Strong PUT.</p>
+  <h3>3. Main daily trend score (0–100)</h3>
+  <p>Trend score = 50 + 50 × <i>s</i><sub>daily</sub>. Labels: ≥ 70 Strong uptrend, 58–69 Uptrend, 43–57 Neutral, 31–42 Downtrend, ≤ 30 Strong downtrend. It describes the trend; tested as a 5-day forecast it was no better than chance, so it is not a buy/sell signal.</p>
 
-  <h3>4. Entry &amp; exit levels (daily bars)</h3>
-  <p>Direction follows the sign of the Total score (≥ 0 = long/CALL idea, &lt; 0 = short/PUT idea). ATR = ATR(14, Wilder) on daily bars; C = last daily close.</p>
+  <h3>4. Entry &amp; exit levels</h3>
+  <p><b>Since round 5 the card shows the Pullback rule's own levels</b>: when it fires, entry = the signal close, exit trigger = the first daily close above SMA(5) (today's SMA5 shown) or the 10th trading day, plus the optional 3×ATR stop; when it isn't firing, a "setup watch" box shows SMA200 and RSI(2) against the rule. The generic ATR levels below were never shown to carry an edge, so they are no longer on the card (still computed in data.json for reference):</p>
+  <p>Reference levels only — they were not found to carry an edge. Side follows the sign of the Total score (≥ 0 = long side, &lt; 0 = short side). ATR = ATR(14, Wilder) on daily bars; C = last daily close.</p>
   <table class="rules">
     <tr><th>Level</th><th>Long idea</th><th>Short idea</th></tr>
     <tr><td>Main entry</td><td>C − 0.5·ATR (pullback)</td><td>C + 0.5·ATR (bounce)</td></tr>
@@ -81,7 +82,7 @@
   </table>
   <p>Prior-day high / low / close and ATR are shown for reference. Percentages next to levels are distance from C.</p>
 
-  <h3>5. Trade quality meter (0–100)</h3>
+  <h3>5. Trade quality meter (removed from the card in round 5; still in data.json)</h3>
   <p>Quality = 40% × timeframe agreement + 30% × trend strength + 30% × options liquidity, where</p>
   <ul>
     <li><b>Agreement</b> = |Σ w<sub>tf</sub>·sign<sub>tf</sub>| / Σ w<sub>tf</sub> (CALL / Up / Above = +1, PUT / Down / Below = −1, NEUT = 0). 1.0 = all timeframes point the same way.</li>

@@ -206,3 +206,5 @@ details.prereg pre{white-space:pre-wrap;background:#0b0f16;border:1px solid var(
 .setup .st th{white-space:normal;vertical-align:bottom;line-height:1.25}
 .setup .st td:first-child{white-space:normal;min-width:90px}
 @media(max-width:600px){.setup .st{font-size:10.5px}.setup .st th,.setup .st td{padding:3px 3px}.setup .st td{white-space:normal}.setup .st td:first-child{min-width:70px}}
+.adx.ne{color:var(--muted);font-size:10px;white-space:nowrap}
+.bt-t tr.main td{background:#10251c}

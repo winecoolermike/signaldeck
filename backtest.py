@@ -214,11 +214,12 @@ def summary(tickers):
     head = None
     if pooled_n:
         ph, pe = pooled_h / pooled_n * 100, pooled_e / pooled_n * 100
-        head = (f"Across tickers with a full year of data, daily signals were right {ph:.0f}% of the time over 5 days "
+        head = (f"Old trend score (retired as a CALL/PUT call in round 5, now shown as trend only): across tickers with a full year of data, it was right {ph:.0f}% of the time over 5 days "
                 f"vs {pe:.0f}% by chance (n={pooled_n}, overlapping windows). "
                 + ("That is an edge on paper, but small and from one year of one market regime."
                    if ph - pe >= 3 else "In plain terms: the signals describe the trend so far; "
-                   "over this year they did not predict the next move better than a coin flip with the same CALL/PUT mix."))
+                   "over this year they did not predict the next move better than a coin flip with the same CALL/PUT mix. "
+                   "The only tested edge is the Pullback setup (see method.html)."))
     # pooled confidence buckets (5-day) and pooled 60m (4 bars), full-year tickers only
     extra = []
     full = [t for t in tickers if t.get("status") == "ok" and not t.get("small_sample")]

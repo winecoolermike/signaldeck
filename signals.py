@@ -90,8 +90,9 @@ def bias_conf(s):
 
 def daily_label(score100):
     if score100 is None: return "—"
-    return ("Strong CALL" if score100 >= 70 else "Moderate CALL" if score100 >= 58 else
-            "Neutral" if score100 > 42 else "Moderate PUT" if score100 > 30 else "Strong PUT")
+    # Round 5: the trend score describes the trend; it had no forecast value, so it is labelled as a trend, not a call.
+    return ("Strong uptrend" if score100 >= 70 else "Uptrend" if score100 >= 58 else
+            "Neutral" if score100 > 42 else "Downtrend" if score100 > 30 else "Strong downtrend")
 
 
 # ---------------- price data -------------
@@ -273,6 +274,40 @@ def pullback_ticker_stats(daily, mrank=None, start=None):
            for k, col in (("all", "fired"), ("grade_a", "grade_a"), ("random_same_exit", "uptrend"))}
     res["window"] = [str(start.date()), str(daily.index[-1].date())] if len(daily) else None
     return res
+
+
+def same_exit_returns(f, start):
+    """Round-5 baseline: enter on EVERY uptrend close (close > SMA200) on/after start, each independently
+    (overlapping), with the setup's exit. Returns gross returns of the completed ones."""
+    c, sma5, up = f.c.values, f.sma5.values, f.uptrend.values; n = len(f); H = SETUP["max_hold"]; out = []
+    idx = _naive(f.index); st = pd.Timestamp(start)
+    for i in range(n - 1):
+        if not up[i] or idx[i] < st: continue
+        for j in range(i + 1, n):
+            if c[j] > sma5[j] * (1 + EPS_REL) or j - i >= H:
+                out.append(c[j] / c[i] - 1); break
+    return out
+
+
+def track_record(daily_map, rank_map, start, this_week=()):
+    """Rolling live track record of the frozen setup rule over the scan universe: completed trades entered on/after
+    start vs the round-5 same-exit baseline (every uptrend close in the same window). Real bars only."""
+    acc = {"all": [], "grade_a": [], "this_week": []}; base = []
+    for s, d in daily_map.items():
+        if d is None or len(d) < SETUP["trend_sma"]: continue
+        f = setup_features(d, rank_map.get(s))
+        st = pd.Timestamp(start)
+        if f.index.tz is not None: st = st.tz_localize(f.index.tz)
+        tr = [t for t in pullback_trades(f, f.fired) if t["entry"] >= st]
+        acc["all"] += tr
+        acc["grade_a"] += [t for t in pullback_trades(f, f.grade_a) if t["entry"] >= st]
+        if s in this_week: acc["this_week"] += tr
+        base += same_exit_returns(f, start)
+    b = np.array(base)
+    out = {k: trade_stats(v) for k, v in acc.items()}
+    out["baseline_same_exit"] = {"n": len(b), "hit": num((b > 0).mean(), 4) if len(b) else None,
+                                 "exp_net_pct": num((b.mean() - 2 * SETUP["cost_per_side"]) * 100, 3) if len(b) else None}
+    return out
 
 
 def pullback_setup(daily, mrank=None, rank_asof=None, rank_of=None):

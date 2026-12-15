@@ -320,6 +320,23 @@ def test_freshness_decide():
     assert not decide(u("2026-11-27 18:00"), dj("2026-11-27 14:01", "2026-11-27"), bj("2026-11-27 14:05"), "schedule")["build"]
 
 
+def test_round5_track_record_and_labels():
+    """Round 5: same-exit baseline enters on every uptrend close; track record uses only completed trades in the
+    window; trend labels carry no CALL/PUT words."""
+    from signals import same_exit_returns, track_record, daily_label
+    d = spy(); f = setup_features(d)
+    start = d.index[-300]
+    base = same_exit_returns(f, start)
+    n_up = int((f.uptrend & (f.index >= start)).iloc[:-1].sum())
+    assert 0 < len(base) <= n_up and n_up - len(base) <= SETUP["max_hold"]
+    tr = track_record({"SPY": d}, {}, start, ("SPY",))
+    assert tr["all"]["n"] == len([t for t in pullback_trades(f, f.fired) if t["entry"] >= start])
+    assert tr["this_week"]["n"] == tr["all"]["n"] and tr["grade_a"]["n"] == 0
+    assert 0 <= tr["baseline_same_exit"]["hit"] <= 1
+    for v in (0, 30, 42, 50, 58, 70, 100):
+        assert "CALL" not in daily_label(v) and "PUT" not in daily_label(v)
+
+
 if __name__ == "__main__":
     for k, v in list(globals().items()):
         if k.startswith("test_"): v(); print("ok", k)
