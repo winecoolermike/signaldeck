@@ -208,3 +208,11 @@ details.prereg pre{white-space:pre-wrap;background:#0b0f16;border:1px solid var(
 @media(max-width:600px){.setup .st{font-size:10.5px}.setup .st th,.setup .st td{padding:3px 3px}.setup .st td{white-space:normal}.setup .st td:first-child{min-width:70px}}
 .adx.ne{color:var(--muted);font-size:10px;white-space:nowrap}
 .bt-t tr.main td{background:#10251c}
+
+/* SEO pass (Dec 2026): one visible h1 per page, styled to match the existing dark layout */
+.pagehead{max-width:1180px;margin:0 auto;padding:12px 24px 0}
+.pagehead h1{font-size:19px;line-height:1.25;margin:0 0 4px}
+.pagehead p{margin:0;color:var(--muted);font-size:12.5px;line-height:1.45;max-width:900px}
+.bt h1,.scan h1{font-size:20px;margin:6px 0 8px;line-height:1.3}
+.page-h1{font-size:20px;margin:6px 0 10px}
+@media(max-width:600px){.pagehead{padding:10px 10px 0}.pagehead h1{font-size:17px}.bt h1,.scan h1,.page-h1{font-size:17px}}
